@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirBot | Premium AI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    animation: {
+                        'blob': 'blob 10s infinite',
+                        'fade-in-up': 'fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: 0, transform: 'translateY(10px)' },
+                            '100%': { opacity: 1, transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Premium Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        
+        /* Noise Texture */
+        .noise-bg {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04; z-index: -1; pointer-events: none;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(18, 18, 20, 0.75);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+        
+        .glass-input {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .glass-input:focus-within {
+            background: rgba(255, 255, 255, 0.07);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Markdown Styles */
+        .prose p { margin-bottom: 0.75em; }
+        .prose ul { list-style-type: disc; padding-left: 1.2em; margin-bottom: 0.75em; }
+        .prose code { background: rgba(255,255,255,0.1); padding: 0.2em 0.4em; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
+        .prose pre { background: rgba(0,0,0,0.3); padding: 1em; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
+    </style>
+</head>
+<body class="bg-[#050505] text-white h-screen w-screen overflow-hidden flex flex-col items-center justify-center font-sans antialiased selection:bg-cyan-500/30 selection:text-white">
+
+    <div class="fixed inset-0 w-full h-full overflow-hidden pointer-events-none z-[-2]">
+        <div class="absolute top-[-10%] left-[20%] w-[500px] h-[500px] bg-cyan-600 rounded-full mix-blend-screen filter blur-[150px] opacity-20 animate-blob"></div>
+        <div class="absolute bottom-[-10%] right-[20%] w-[500px] h-[500px] bg-purple-600 rounded-full mix-blend-screen filter blur-[150px] opacity-20 animate-blob animation-delay-2000"></div>
+    </div>
+    <div class="noise-bg"></div>
+
+    <main class="w-full max-w-4xl h-[92vh] flex flex-col relative z-10 p-2 sm:p-6">
+        
+        <header class="flex justify-between items-center mb-4 px-4 py-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-purple-500/20 border border-white/10 flex items-center justify-center shadow-[0_0_15px_rgba(6,182,212,0.15)] backdrop-blur-md">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 19L12 15L22 19L12 2Z" fill="url(#paint0_linear)" stroke="white" stroke-width="1.5" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="paint0_linear" x1="12" y1="2" x2="12" y2="19" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="white" stop-opacity="0.9"/>
+                                <stop offset="1" stop-color="white" stop-opacity="0.1"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="font-display font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/50">AirBot</span>
+            </div>
+        </header>
+
+        <div id="chat-container" class="flex-1 overflow-y-auto space-y-8 px-4 pb-6 scroll-smooth">
+            <div class="flex gap-4 animate-fade-in-up">
+                <div class="w-8 h-8 flex-shrink-0 flex items-center justify-center pt-1">
+                    <i class="ph-fill ph-paper-plane-tilt text-cyan-400 text-xl drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]"></i>
+                </div>
+                <div class="flex flex-col gap-2 max-w-[85%]">
+                    <span class="text-xs font-medium text-cyan-400/80 tracking-wide uppercase">AirBot</span>
+                    <div class="text-[15px] text-gray-200 leading-relaxed font-light">
+                        Welcome. I am now connected to your secure cloud. How can I help?
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-2 px-2 pb-2">
+            <div class="glass-input rounded-[26px] p-2 flex items-end gap-2 relative shadow-lg">
+                <button class="p-3 rounded-full hover:bg-white/5 text-white/40 hover:text-white transition-colors">
+                    <i class="ph ph-paperclip text-xl"></i>
+                </button>
+
+                <textarea 
+                    id="user-input"
+                    rows="1"
+                    placeholder="Ask AirBot..." 
+                    class="w-full bg-transparent text-white placeholder-white/30 text-[16px] p-3 focus:outline-none resize-none max-h-32 leading-relaxed"
+                    style="min-height: 48px;"
+                ></textarea>
+
+                <button 
+                    id="send-btn"
+                    class="p-3 rounded-full bg-white text-black hover:bg-cyan-50 hover:text-cyan-900 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                >
+                    <i class="ph-bold ph-arrow-up text-lg"></i>
+                </button>
+            </div>
+            <div class="text-center mt-3">
+                <p class="text-[10px] uppercase tracking-widest text-white/20 font-medium">Powered by Groq • GPT OSS 120b • Secure Cloud</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            isGenerating: false
+        };
+
+        const elements = {
+            chatContainer: document.getElementById('chat-container'),
+            userInput: document.getElementById('user-input'),
+            sendBtn: document.getElementById('send-btn')
+        };
+
+        // --- Init ---
+        autoResize(elements.userInput);
+
+        // --- Event Listeners ---
+        elements.sendBtn.addEventListener('click', handleSend);
+        elements.userInput.addEventListener('input', () => autoResize(elements.userInput));
+        elements.userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+
+        // --- Core Logic ---
+
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = el.scrollHeight + 'px';
+            if (el.value === '') el.style.height = '48px';
+        }
+
+        async function handleSend() {
+            if (state.isGenerating) return;
+            const text = elements.userInput.value.trim();
+            if (!text) return;
+
+            // UI Updates
+            addUserMessage(text);
+            elements.userInput.value = '';
+            autoResize(elements.userInput);
+            state.isGenerating = true;
+            elements.sendBtn.disabled = true;
+
+            const loaderId = addLoader();
+
+            try {
+                // Call the new Secure Worker function
+                const response = await fetchGroqCompletion(text);
+                removeLoader(loaderId);
+                
+                // Stream effect
+                await streamTypewriterEffect(response);
+                
+            } catch (error) {
+                removeLoader(loaderId);
+                // SHOW THE ACTUAL ERROR
+                addSystemMessage("Error: " + error.message);
+            } finally {
+                state.isGenerating = false;
+                elements.sendBtn.disabled = false;
+                elements.userInput.focus();
+            }
+        }
+
+        // --- API Interaction (SECURE + DEBUG) ---
+        async function fetchGroqCompletion(userMessage) {
+            // Your Cloudflare Worker URL
+            const WORKER_URL = 'https://soft-credit-70ca.202307030002.workers.dev'; 
+
+            const response = await fetch(WORKER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: [
+                        { role: "system", content: "You are AirBot, a premium AI assistant." },
+                        { role: "user", content: userMessage }
+                    ]
+                })
+            });
+
+            // Parse response
+            let data;
+            try {
+                data = await response.json();
+            } catch (e) {
+                throw new Error("Invalid JSON from worker. Check network tab.");
+            }
+
+            // 🛑 DEBUG CHECK: If the worker sent an error, show it!
+            if (data.error) {
+                // Check for Groq specific error object
+                const errorMsg = data.error.message || JSON.stringify(data.error);
+                throw new Error("Groq API Error: " + errorMsg);
+            }
+
+            // Check if the choices array exists
+            if (!data.choices || data.choices.length === 0) {
+                console.error("Full Response Dump:", data);
+                throw new Error("Empty response. Check console (F12) for details.");
+            }
+
+            return data.choices[0].message.content;
+        }
+
+        // --- UI Rendering ---
+
+        function scrollToBottom() {
+            elements.chatContainer.scrollTo({
+                top: elements.chatContainer.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function addUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'flex gap-4 justify-end animate-fade-in-up';
+            div.innerHTML = `
+                <div class="bg-[#1a1a1a] border border-white/10 text-white px-5 py-3 rounded-[24px] rounded-tr-sm max-w-[85%] leading-relaxed shadow-sm text-[15px]">
+                    ${text}
+                </div>
+            `;
+            elements.chatContainer.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addLoader() {
+            const id = 'loader-' + Date.now();
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'flex gap-4 animate-fade-in-up';
+            div.innerHTML = `
+                <div class="w-8 h-8 flex-shrink-0 flex items-center justify-center pt-1">
+                    <i class="ph-fill ph-paper-plane-tilt text-cyan-400 text-xl animate-pulse-slow"></i>
+                </div>
+                <div class="flex items-center gap-1 h-8">
+                    <div class="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style="animation-delay: 0s"></div>
+                    <div class="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                    <div class="w-1.5 h-1.5 bg-white/40 rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+                </div>
+            `;
+            elements.chatContainer.appendChild(div);
+            scrollToBottom();
+            return id;
+        }
+
+        function removeLoader(id) {
+            const loader = document.getElementById(id);
+            if (loader) loader.remove();
+        }
+
+        function addSystemMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'flex justify-center animate-fade-in-up my-2';
+            div.innerHTML = `
+                <span class="text-xs text-red-400/80 bg-red-900/10 border border-red-500/20 px-3 py-1 rounded-full backdrop-blur-md">
+                    ${text}
+                </span>
+            `;
+            elements.chatContainer.appendChild(div);
+            scrollToBottom();
+        }
+
+        async function streamTypewriterEffect(fullText) {
+            const containerId = 'ai-' + Date.now();
+            const div = document.createElement('div');
+            div.className = 'flex gap-4 animate-fade-in-up';
+            div.innerHTML = `
+                <div class="w-8 h-8 flex-shrink-0 flex items-center justify-center pt-1">
+                    <i class="ph-fill ph-paper-plane-tilt text-cyan-400 text-xl"></i>
+                </div>
+                <div class="flex flex-col gap-2 max-w-[85%]">
+                    <span class="text-xs font-medium text-cyan-400/80 tracking-wide uppercase">AirBot</span>
+                    <div id="${containerId}" class="prose prose-invert text-[15px] text-gray-200 leading-relaxed font-light"></div>
+                </div>
+            `;
+            elements.chatContainer.appendChild(div);
+            
+            const textContainer = document.getElementById(containerId);
+            const words = fullText.split(' ');
+            let currentText = "";
+
+            for (let i = 0; i < words.length; i++) {
+                currentText += words[i] + " ";
+                textContainer.innerHTML = marked.parse(currentText);
+                scrollToBottom();
+                const delay = Math.random() * 20 + 10; 
+                await new Promise(r => setTimeout(r, delay));
+            }
+        }
+    </script>
+</body>
+</html>
